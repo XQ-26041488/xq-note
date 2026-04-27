@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>課後摘要｜當沖因子挖掘＆輔助交易程式</title>
+<style>
+  :root {
+    /* ── XQ Black base ── */
+    --bg:      #000000;
+    --bg-alt:  #0c0c0c;
+    --surf:    #161616;
+    --surf2:   #1f1f1f;
+    --border:  #2a2a2a;
+    --bsoft:   rgba(42,42,42,0.6);
+
+    /* ── Text ── */
+    --fg:      #ffffff;
+    --fgm:     #b0b0b0;
+    --fgd:     #686868;
+
+    /* ── XQ Orange (main accent) ── */
+    --og:      #ff6b00;
+    --og-lt:   #ff8c30;
+    --og-bg:   rgba(255,107,0,0.10);
+    --og-bd:   rgba(255,107,0,0.32);
+
+    /* ── Blue (secondary / positive data) ── */
+    --bl:      #4da8ff;
+    --bl-bg:   rgba(77,168,255,0.10);
+    --bl-bd:   rgba(77,168,255,0.30);
+
+    /* ── Muted amber (negative data — not red) ── */
+    --am:      #ffb347;
+    --am-bg:   rgba(255,179,71,0.10);
+    --am-bd:   rgba(255,179,71,0.30);
+
+    --r:    10px;
+    --rlg:  16px;
+    --t:    200ms ease;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 14px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 0 36px; }
+
+  /* ══ HERO ══════════════════════════════════════════ */
+  .hero {
+    background:
+      radial-gradient(ellipse 780px 520px at 50% 0%,
+        rgba(255,107,0,0.22) 0%,
+        rgba(255,107,0,0.07) 45%,
+        transparent 70%),
+      #000000;
+    padding: 80px 0 72px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-inner { position: relative; z-index: 1; }
+
+  .eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: 2px;
+    color: var(--og); text-transform: uppercase;
+    display: block; margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: 38px; font-weight: 800;
+    line-height: 1.15; letter-spacing: -1px;
+    color: #fff; margin-bottom: 12px;
+  }
+  .hero h1 em { font-style: normal; color: var(--og-lt); }
+  .hero-sub {
+    font-size: 14px; color: var(--fgm);
+    margin-bottom: 36px;
+  }
+  .meta-row {
+    display: inline-flex; flex-wrap: wrap;
+    align-items: center; justify-content: center;
+    gap: 0;
+  }
+  .meta-item {
+    font-size: 13px; color: var(--fgm);
+    padding: 0 20px;
+    border-right: 1px solid var(--border);
+  }
+  .meta-item:last-child { border-right: none; }
+  .meta-item strong { color: #fff; font-weight: 600; }
+
+  /* ══ STATS BAR ═════════════════════════════════════ */
+  .stats-bar {
+    background: var(--bg-alt);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    max-width: 960px; margin: 0 auto; padding: 0 36px;
+  }
+  .stat-item {
+    padding: 36px 20px; text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-size: 26px; font-weight: 800;
+    letter-spacing: -.5px; display: block;
+    font-variant-numeric: tabular-nums; line-height: 1.1;
+  }
+  .stat-num.og { color: var(--og-lt); }
+  .stat-num.bl { color: var(--bl); }
+  .stat-num.am { color: var(--am); }
+  .stat-num.wh { color: #ffffff; }
+  .stat-lbl { font-size: 12px; color: var(--fgm); margin-top: 7px; display: block; line-height: 1.5; }
+
+  /* ══ LP SECTIONS ═══════════════════════════════════ */
+  .lp-section { padding: 80px 0; border-bottom: 1px solid var(--border); }
+  .lp-section.alt { background: var(--bg-alt); }
+
+  .sec-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    color: var(--og); text-transform: uppercase;
+    display: block; margin-bottom: 10px;
+  }
+  .sec-h2 {
+    font-size: 30px; font-weight: 700; letter-spacing: -.5px;
+    color: #fff; margin-bottom: 10px; line-height: 1.25;
+  }
+  .sec-lead {
+    font-size: 15px; color: var(--fgm);
+    margin-bottom: 44px; max-width: 640px; line-height: 1.75;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  .sub-lbl {
+    font-size: 10px; font-weight: 600; letter-spacing: 1.5px;
+    color: var(--fgd); text-transform: uppercase;
+    display: block; margin: 28px 0 14px;
+  }
+
+  /* ══ LISTS ═════════════════════════════════════════ */
+  ul.bl { list-style: none; padding: 0; }
+  ul.bl li {
+    font-size: 14px; color: var(--fgm);
+    padding: 11px 0 11px 22px;
+    border-bottom: 1px solid var(--bsoft);
+    position: relative; line-height: 1.7;
+  }
+  ul.bl li:last-child { border-bottom: none; }
+  ul.bl li::before {
+    content: '';
+    position: absolute; left: 2px; top: 20px;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--og); opacity: .5;
+  }
+  ul.bl li strong { color: #fff; font-weight: 600; }
+
+  ol.toc { list-style: none; padding: 0; counter-reset: toc; }
+  ol.toc li {
+    counter-increment: toc;
+    font-size: 15px; color: var(--fgm);
+    padding: 13px 0 13px 48px;
+    border-bottom: 1px solid var(--bsoft);
+    position: relative; line-height: 1.6;
+    transition: color var(--t);
+  }
+  ol.toc li:last-child { border-bottom: none; }
+  ol.toc li:hover { color: #fff; }
+  ol.toc li::before {
+    content: counter(toc, decimal-leading-zero);
+    position: absolute; left: 0; top: 13px;
+    width: 28px; height: 28px; border-radius: 7px;
+    background: var(--og-bg);
+    border: 1px solid var(--og-bd);
+    color: var(--og-lt);
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  ol.toc li strong { color: #fff; font-weight: 600; }
+
+  /* ══ ALERT ═════════════════════════════════════════ */
+  .alert {
+    background: rgba(255,107,0,0.07);
+    border: 1px solid rgba(255,107,0,0.22);
+    border-left: 3px solid var(--og);
+    border-radius: 0 var(--r) var(--r) 0;
+    padding: 14px 18px; font-size: 13px;
+    color: #ffc080; margin: 20px 0; line-height: 1.65;
+  }
+  .alert strong { color: #ffd9ab; }
+  .alert.note {
+    background: var(--bl-bg); border-color: var(--bl-bd);
+    border-left-color: var(--bl); color: #93c5fd;
+  }
+  .alert.note strong { color: #bfdbfe; }
+
+  /* ══ DATA CHIPS ════════════════════════════════════ */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  .chip {
+    background: var(--surf); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 16px 22px;
+    text-align: center; min-width: 124px;
+    transition: border-color var(--t), transform var(--t);
+  }
+  .chip:hover { border-color: #3a3a3a; transform: translateY(-1px); }
+  .chip .n {
+    font-size: 22px; font-weight: 700; display: block;
+    letter-spacing: -.5px; font-variant-numeric: tabular-nums;
+    color: #fff; line-height: 1.2;
+  }
+  .chip .l { font-size: 11px; color: var(--fgm); margin-top: 5px; display: block; line-height: 1.4; }
+  .chip.pos { border-color: var(--bl-bd); background: var(--bl-bg); }
+  .chip.pos .n { color: var(--bl); }
+  .chip.neg { border-color: var(--am-bd); background: var(--am-bg); }
+  .chip.neg .n { color: var(--am); }
+  .chip.og  { border-color: var(--og-bd); background: var(--og-bg); }
+  .chip.og  .n { color: var(--og-lt); }
+
+  /* ══ FACTOR GRID ═══════════════════════════════════ */
+  .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 12px; margin-top: 20px; }
+  .fcard {
+    background: var(--surf); border: 1px solid var(--border);
+    border-radius: var(--rlg); padding: 24px;
+    transition: border-color var(--t), transform var(--t);
+  }
+  .fcard:hover { border-color: #3a3a3a; transform: translateY(-2px); }
+  .fcard-no {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: var(--og); color: #fff;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+  }
+  .fcard h4 { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 10px; }
+  .fcard p  { font-size: 13px; color: var(--fgm); line-height: 1.65; }
+  .badge {
+    display: inline-flex; align-items: center;
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 6px; margin-top: 13px;
+  }
+  .badge.og { background: var(--og-bg); color: #ffb87a; border: 1px solid var(--og-bd); }
+  .badge.bl { background: var(--bl-bg); color: #93c5fd; border: 1px solid var(--bl-bd); }
+  .badge.nt { background: rgba(88,88,88,.15); color: var(--fgm); border: 1px solid var(--border); }
+
+  /* ══ CODE ══════════════════════════════════════════ */
+  pre {
+    background: #0a0a0a; border: 1px solid var(--border);
+    border-radius: var(--r); padding: 22px 26px;
+    overflow-x: auto; font-size: 13px; line-height: 1.85; margin: 14px 0;
+    font-family: 'Cascadia Code','JetBrains Mono','Consolas',monospace;
+  }
+  code { color: #b0c4de; }
+  .cm { color: #3a3a3a; }
+  .kw { color: #79b8f7; }
+  .nm { color: var(--og-lt); font-weight: 600; }
+  .op { color: var(--am); }
+
+  /* ══ WORKFLOW ══════════════════════════════════════ */
+  .workflow { display: flex; flex-wrap: wrap; margin: 24px 0; }
+  .wf {
+    flex: 1; min-width: 100px; text-align: center;
+    padding: 0 8px; position: relative;
+  }
+  .wf:not(:last-child)::after {
+    content: ''; position: absolute; right: -3px; top: 18px;
+    width: 16px; height: 1px; background: var(--border);
+  }
+  .wf-c {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--og); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 14px; font-weight: 700;
+    transition: background var(--t);
+  }
+  .wf:hover .wf-c { background: var(--og-lt); }
+  .wf-name { font-size: 12px; font-weight: 600; color: #fff; }
+  .wf-hint { font-size: 11px; color: var(--fgm); margin-top: 3px; line-height: 1.4; }
+
+  /* ══ CONCEPT GRID ══════════════════════════════════ */
+  .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 10px; margin-top: 16px; }
+  .ccard {
+    background: var(--surf); border: 1px solid var(--border);
+    border-top: 2px solid var(--og);
+    border-radius: 0 0 var(--r) var(--r);
+    padding: 16px 18px; transition: border-color var(--t);
+  }
+  .ccard:hover { border-color: #3a3a3a; border-top-color: var(--og-lt); }
+  .ccard h4 { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 7px; }
+  .ccard p  { font-size: 12px; color: var(--fgm); line-height: 1.65; }
+
+  /* ══ SRC NOTE ══════════════════════════════════════ */
+  .src-note {
+    display: inline-block; font-size: 11px; color: var(--fgm);
+    padding: 6px 13px; margin-bottom: 20px;
+    background: var(--surf); border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+
+  /* ══ TIMESTAMP ═════════════════════════════════════ */
+  .ts {
+    display: inline-block; font-size: 10px; font-weight: 500;
+    color: var(--fgd); background: rgba(42,42,42,0.8);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 6px; margin-left: 5px;
+    font-family: 'Cascadia Code','Consolas',monospace;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer; vertical-align: middle; white-space: nowrap;
+    transition: color var(--t), border-color var(--t);
+  }
+  .ts:hover { color: var(--og-lt); border-color: var(--og-bd); }
+  .ts.done  { color: var(--og-lt); }
+
+  /* ══ TAKEAWAY ══════════════════════════════════════ */
+  .tk-section {
+    background:
+      radial-gradient(ellipse 700px 400px at 50% 0%,
+        rgba(255,107,0,0.14) 0%, transparent 65%),
+      #000000;
+    padding: 88px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  ul.tklist { list-style: none; padding: 0; counter-reset: tk; max-width: 740px; margin-top: 36px; }
+  ul.tklist li {
+    counter-increment: tk;
+    font-size: 15px; color: var(--fgm);
+    padding: 20px 0 20px 56px;
+    border-bottom: 1px solid var(--bsoft);
+    position: relative; line-height: 1.75;
+  }
+  ul.tklist li:last-child { border-bottom: none; }
+  ul.tklist li::before {
+    content: counter(tk);
+    position: absolute; left: 0; top: 20px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--og); color: #fff;
+    font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  ul.tklist li strong { color: #fff; font-weight: 600; }
+
+  /* ══ VIDEO ═════════════════════════════════════════ */
+  .vid-section {
+    background: var(--bg-alt); padding: 80px 0 88px;
+    border-bottom: 1px solid var(--border);
+  }
+  .vid-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 48px;
+    align-items: center;
+    margin-top: 0;
+  }
+  .vid-info .sec-eyebrow { margin-bottom: 10px; }
+  .vid-info .sec-h2 { margin-bottom: 12px; }
+  .vid-desc {
+    font-size: 14px; color: var(--fgm); line-height: 1.75; margin-bottom: 20px;
+  }
+  .vid-meta {
+    display: flex; flex-direction: column; gap: 4px;
+    margin-bottom: 28px;
+  }
+  .vid-meta span {
+    font-size: 12px; color: var(--fgd);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .vid-meta span::before {
+    content: ''; width: 4px; height: 4px;
+    border-radius: 50%; background: var(--og); opacity: .6;
+    display: inline-block; flex-shrink: 0;
+  }
+  .vid-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--og); color: #fff;
+    font-size: 14px; font-weight: 600;
+    padding: 12px 24px; border-radius: var(--r);
+    text-decoration: none;
+    transition: background var(--t), transform var(--t);
+  }
+  .vid-btn:hover { background: var(--og-lt); transform: translateY(-1px); }
+  .vid-btn svg { width: 16px; height: 16px; fill: #fff; flex-shrink: 0; }
+
+  .vid-right {
+    position: relative;
+  }
+  .video-wrap {
+    position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+    border-radius: var(--rlg); border: 1px solid var(--border);
+    box-shadow: 0 0 48px rgba(255,107,0,0.10), 0 20px 48px rgba(0,0,0,.6);
+  }
+  .video-wrap iframe {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%; border: none;
+  }
+  @media (max-width: 768px) {
+    .vid-layout { grid-template-columns: 1fr; gap: 28px; }
+  }
+
+  /* ══ FOOTER ════════════════════════════════════════ */
+  footer {
+    text-align: center; font-size: 12px; color: var(--fgd);
+    padding: 40px 0; background: var(--bg);
+    letter-spacing: .3px; line-height: 2;
+  }
+
+  /* ══ RESPONSIVE ════════════════════════════════════ */
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 34px; }
+    .hero { padding: 72px 0 64px; }
+    .stats-grid { grid-template-columns: repeat(2,1fr); padding: 0 20px; }
+    .stat-item:nth-child(2) { border-right: none; }
+    .stat-item:nth-child(3) { border-top: 1px solid var(--border); }
+    .stat-item:nth-child(4) { border-top: 1px solid var(--border); border-right: none; }
+    .sec-h2 { font-size: 24px; }
+    .container { padding: 0 20px; }
+    .two { grid-template-columns: 1fr; }
+    .meta-item { border-right: none; margin: 0 0 6px; padding: 0; }
+    .meta-row { flex-direction: column; align-items: center; gap: 6px; }
+  }
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 28px; letter-spacing: -.8px; }
+    .stat-num { font-size: 26px; }
+    .workflow { flex-direction: column; gap: 14px; }
+    .wf::after { display: none !important; }
+    .wf { text-align: left; display: flex; align-items: center; gap: 14px; padding: 0; }
+    .wf-c { flex-shrink: 0; margin: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-inner container">
+    <span class="eyebrow">週末特訓班 · 課後摘要</span>
+    <h1>當沖因子挖掘<br><em>打造輔助交易程式</em></h1>
+    <p class="hero-sub">捕捉短線進出場 — 資料驅動的當沖策略建構全流程</p>
+    <div class="meta-row">
+      <span class="meta-item">2025 年 7 月 5 日</span>
+      <span class="meta-item">主講：<strong>園長 - 江加宏</strong></span>
+      <span class="meta-item">平台：<strong>XQ 全球贏家</strong></span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STATS BAR ══════════════════════════════════════════ -->
+<div class="stats-bar">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <span class="stat-num bl">43 萬</span>
+      <span class="stat-lbl">統計樣本筆數<br><span class="ts">[00:42:08]</span></span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num am">-0.91%</span>
+      <span class="stat-lbl">篩選後平均 K 棒<br><span class="ts">[01:07:09]</span></span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num og">~0.7%</span>
+      <span class="stat-lbl">扣成本後平均期望值</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num wh">4 ～ 5</span>
+      <span class="stat-lbl">平均每日可交易標的數</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ OUTLINE ════════════════════════════════════════════ -->
+<section class="lp-section">
+  <div class="container">
+    <span class="sec-eyebrow">Course Overview</span>
+    <h2 class="sec-h2">課程大綱</h2>
+    <p class="sec-lead">從市場認識到程式實作，完整建構一套資料驅動的當沖輔助系統。</p>
+    <ol class="toc">
+      <li><strong>當沖市場認識</strong>：競爭對手分析、長短期方向選擇</li>
+      <li><strong>資料驅動的因子挖掘</strong>：43 萬筆資料統計，找出有統計意義的當沖因子</li>
+      <li><strong>四大核心因子解析</strong>：投信買賣超、昨日漲跌幅、當沖比、股價範圍</li>
+      <li><strong>因子組合篩選邏輯</strong>：多因子疊加，提升整體期望值</li>
+      <li><strong>XQ 輔助交易系統實作</strong>：選股程式 ＋ 自動出場系統設定完整流程</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ══ 01 ══════════════════════════════════════════════════ -->
+<section class="lp-section alt">
+  <div class="container">
+    <span class="sec-eyebrow">Section 01</span>
+    <h2 class="sec-h2">當沖市場認識：你的對手是誰？</h2>
+    <p class="sec-lead">認識競爭環境與結構性優劣勢，是建立策略的第一步。</p>
+    <ul class="bl">
+      <li>當沖勝率天生偏低，競爭對手是主力、法人，以及全市場所有參與者</li>
+      <li>股價在幾分鐘內劇烈波動，反映的是少數關鍵人士（主力）的意圖，而非公司基本面</li>
+      <li>每一筆當沖，不論賺賠，政府都會抽交易稅（有折扣）與手續費，必須賺超過成本才有意義</li>
+      <li>不要輕易相信沒有數據支撐的交易方法，所有口訣、指標都可以用程式回測驗證</li>
+    </ul>
+    <div class="alert note">
+      <strong>核心觀念：</strong>做任何因子之前，必須先有所據。用 XQ 寫程式回測，才能知道「這個方法真的能賺錢嗎？」
+    </div>
+    <hr class="divider">
+    <span class="sub-lbl">長期 vs 日內方向選擇</span>
+    <div class="chips">
+      <div class="chip pos">
+        <span class="n">+0.04%</span>
+        <span class="l">每天平均收漲（43萬筆）<span class="ts">[00:48:18]</span></span>
+      </div>
+      <div class="chip pos">
+        <span class="n">+0.22%</span>
+        <span class="l">平均開高幅度<span class="ts">[00:49:06]</span></span>
+      </div>
+      <div class="chip neg">
+        <span class="n">-0.18%</span>
+        <span class="l">開盤到收盤平均（黑K）<span class="ts">[00:49:33]</span></span>
+      </div>
+    </div>
+    <ul class="bl" style="margin-top:6px">
+      <li><strong>波段 / 長期投資</strong>：台股長期向上，做多是首選</li>
+      <li><strong>日內當沖</strong>：習慣性開高走低（平均黑K），做空方向較有優勢</li>
+      <li><strong>隔日衝</strong>：漲停次日平均開高 2%+，扣除稅費仍有空間，但須能卡進漲停板</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══ 02 ══════════════════════════════════════════════════ -->
+<section class="lp-section">
+  <div class="container">
+    <span class="sec-eyebrow">Section 02</span>
+    <h2 class="sec-h2">四大核心因子解析</h2>
+    <span class="src-note">資料來源：2024年4月 ～ 2025年3月 · 43萬筆<span class="ts">[00:42:08]</span> · 已篩除前日成交額 2,000 萬以下</span>
+    <div class="fgrid">
+      <div class="fcard">
+        <div class="fcard-no">1</div>
+        <h4>投信買賣超</h4>
+        <p>投信買超時，當日跌幅相對小；投信<strong style="color:#fff">賣超</strong>時，跌幅明顯較深，且具有<strong style="color:#fff">持續性</strong>。</p>
+        <span class="badge og">做空首選參考</span>
+        <p style="margin-top:10px;font-size:12px;color:var(--fgd)">外資、自營商效果不如投信明顯</p>
+      </div>
+      <div class="fcard">
+        <div class="fcard-no">2</div>
+        <h4>昨日漲跌幅</h4>
+        <p>昨天漲幅 <strong style="color:#fff">4%～10%</strong> 的股票，今天黑K平均幅度可達 <strong style="color:var(--am)">-0.6%</strong> 以上。昨跌的股票，今天繼續跌機率也偏高。</p>
+        <span class="badge og">選昨漲 2%～10%</span>
+      </div>
+      <div class="fcard">
+        <div class="fcard-no">3</div>
+        <h4>當沖比</h4>
+        <p>當沖比越高，當天黑K幅度越大。代表主力更容易在日內製造波動，散戶多、可操作空間大。</p>
+        <span class="badge og">建議選 60% 以上</span>
+      </div>
+      <div class="fcard">
+        <div class="fcard-no">4</div>
+        <h4>股價範圍</h4>
+        <p>低價股（&lt;100元）波動幅度大於高價股。散戶偏好低價股，主力更容易拉動散戶跟進。</p>
+        <span class="badge nt">建議 100 元以下</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 03 ══════════════════════════════════════════════════ -->
+<section class="lp-section alt">
+  <div class="container">
+    <span class="sec-eyebrow">Section 03</span>
+    <h2 class="sec-h2">因子組合：多條件篩選提升期望值</h2>
+    <p class="sec-lead">將四大因子疊加後，篩選出統計意義更強的交易標的。</p>
+    <span class="sub-lbl">示範篩選條件（日內做空）</span>
+    <pre><code><span class="cm">// 選股條件組合 — XQ 選股程式邏輯</span>
+<span class="kw">股價</span>         <span class="op">&lt;</span>  <span class="nm">100</span>   元
+<span class="kw">昨日成交金額</span>  <span class="op">&gt;</span>  <span class="nm">2000</span>  萬
+<span class="kw">投信買賣超</span>   <span class="op">&lt;</span>  <span class="nm">0</span>     張（賣超）
+<span class="kw">當沖比</span>       <span class="op">&gt;=</span> <span class="nm">60</span>    %
+<span class="kw">昨日漲跌幅</span>   介於 <span class="nm">+2%</span> ～ <span class="nm">+10%</span>（昨天已大漲）</code></pre>
+
+    <span class="sub-lbl">篩選結果</span>
+    <div class="chips">
+      <div class="chip neg">
+        <span class="n">-0.91%</span>
+        <span class="l">平均 K 棒大小<span class="ts">[01:07:09]</span></span>
+      </div>
+      <div class="chip">
+        <span class="n">~0.2%</span>
+        <span class="l">當沖成本（稅費）</span>
+      </div>
+      <div class="chip og">
+        <span class="n">~0.7%</span>
+        <span class="l">平均期望值（扣成本）</span>
+      </div>
+      <div class="chip pos">
+        <span class="n">1,719</span>
+        <span class="l">一年內符合筆數<span class="ts">[01:07:41]</span></span>
+      </div>
+      <div class="chip pos">
+        <span class="n">4～5</span>
+        <span class="l">平均每天可交易標的</span>
+      </div>
+    </div>
+    <hr class="divider">
+    <span class="sub-lbl">兩種交易思路</span>
+    <ul class="bl">
+      <li><strong>普遍性原則</strong>：根據大量統計找出普遍現象，每天交易 4–5 檔，靠數量累積期望值</li>
+      <li><strong>極端現象</strong>：如一字跌停後打開板的瞬間進場，交易次數少但單筆期望值高，需下大單或廣泛收集極端標的</li>
+    </ul>
+    <div class="alert">
+      <strong>提醒：</strong>目前這套條件基於「普遍性原則」，一年資料只有 1,719 筆，建議根據自己的交易習慣調整條件，並持續觀察市場主力習慣是否改變。
+    </div>
+  </div>
+</section>
+
+<!-- ══ 04 ══════════════════════════════════════════════════ -->
+<section class="lp-section">
+  <div class="container">
+    <span class="sec-eyebrow">Section 04</span>
+    <h2 class="sec-h2">XQ 輔助交易系統實作</h2>
+    <p class="sec-lead">課程提供兩支 XQ 程式（.XSB 檔案），匯入後可直接搭配策略使用。</p>
+    <div class="two">
+      <div class="fcard">
+        <div class="fcard-no">1</div>
+        <h4>當沖因子選股程式</h4>
+        <p>每日自動掃描全市場，根據四大因子篩選出符合條件的標的清單，供人工或系統進場參考。</p>
+      </div>
+      <div class="fcard">
+        <div class="fcard-no">2</div>
+        <h4>輔助出場系統</h4>
+        <p>監控持倉，根據停損停利條件自動觸發出場委託，讓紀律執行不靠人工盯盤。</p>
+      </div>
+    </div>
+    <span class="sub-lbl">匯入流程</span>
+    <div class="workflow">
+      <div class="wf"><div class="wf-c">1</div><div class="wf-name">下載 XSB 檔</div><div class="wf-hint">從課程群組取得</div></div>
+      <div class="wf"><div class="wf-c">2</div><div class="wf-name">策略 → 匯入</div><div class="wf-hint">XSB 編輯器中選匯入</div></div>
+      <div class="wf"><div class="wf-c">3</div><div class="wf-name">編譯確認</div><div class="wf-hint">確認兩支程式皆出現</div></div>
+      <div class="wf"><div class="wf-c">4</div><div class="wf-name">加入選股中心</div><div class="wf-hint">選普通股全部</div></div>
+      <div class="wf"><div class="wf-c">5</div><div class="wf-name">設定排程</div><div class="wf-hint">每天自動跑</div></div>
+    </div>
+    <hr class="divider">
+    <span class="sub-lbl">輔助出場系統關鍵設定</span>
+    <ul class="bl">
+      <li><strong>進場方式</strong>：人工看選股清單後手動下單（或整合至系統自動下單）</li>
+      <li><strong>出場觸發</strong>：設定停損點、停利點，程式監控達標後自動委託</li>
+      <li><strong>觸發價設定</strong>：做多讓三檔加三、做空讓三檔減三（避免掛單成交失敗）</li>
+      <li><strong>斷線處理</strong>：選「繼續執行」，短暫斷線恢復後系統繼續監控</li>
+      <li><strong>市價單委託失敗</strong>：勾選「自動轉漲跌停」，確保委託仍能掛上</li>
+      <li><strong>最後出場時間</strong>：建議設 13:15，並在 13:20 手動確認庫存是否清空</li>
+    </ul>
+    <div class="alert">
+      <strong>重要提醒：</strong>程式是輔助，非全自動。建議每天 13:20 前親自回來確認庫存，防止因停電、斷線等意外導致倉位未出。
+    </div>
+  </div>
+</section>
+
+<!-- ══ 05 ══════════════════════════════════════════════════ -->
+<section class="lp-section alt">
+  <div class="container">
+    <span class="sec-eyebrow">Section 05</span>
+    <h2 class="sec-h2">關鍵概念速查</h2>
+    <div class="cgrid">
+      <div class="ccard"><h4>當沖比</h4><p>當日當沖交易量佔總成交量的比例。越高代表參與當沖的人越多、波動越劇烈。</p></div>
+      <div class="ccard"><h4>投信買賣超</h4><p>投信（共同基金）當日淨買入（+）或淨賣出（-）的張數，具有連續性，是有效的方向因子。</p></div>
+      <div class="ccard"><h4>隔日衝</h4><p>尾盤買進漲停股，次日開盤賣出。漲停次日平均開高 2%+，但需能卡進漲停板。</p></div>
+      <div class="ccard"><h4>普遍性 vs 極端性</h4><p>普遍策略靠大量標的累積統計優勢；極端策略抓特殊時機，次數少但單筆期望值高。</p></div>
+      <div class="ccard"><h4>期望值</h4><p>大量交易後的平均獲利。本課示範組合期望值約 0.7%（扣除成本後），要穩定複製才有意義。</p></div>
+      <div class="ccard"><h4>牧羊群比喻</h4><p>主力是牧羊犬，散戶是羊群。分析主力習慣性行為，順勢操作，勝率才會高。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TAKEAWAY ════════════════════════════════════════════ -->
+<section class="tk-section">
+  <div class="container">
+    <span class="sec-eyebrow">Key Takeaways</span>
+    <h2 class="sec-h2">課程核心帶走訊息</h2>
+    <ul class="tklist">
+      <li>不要憑感覺或聽口訣做當沖，所有策略都可以用 XQ 程式量化驗證，驗證前別輕信任何方法。</li>
+      <li>當沖做空邏輯成立的核心因子：<strong>投信持續賣超 ＋ 昨日大漲 ＋ 高當沖比 ＋ 低股價</strong>，四因子疊加後期望值可達 -0.91%，扣除成本後仍有約 0.7% 的優勢。</li>
+      <li>輔助出場系統是紀律的延伸，不是全自動系統；進場仍需判斷，出場交由程式執行，最後一定要親自確認庫存。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══ VIDEO ══════════════════════════════════════════════ -->
+<section class="vid-section">
+  <div class="container">
+    <div class="vid-layout">
+      <!-- 左：說明 -->
+      <div class="vid-info">
+        <span class="sec-eyebrow">課程錄影</span>
+        <h2 class="sec-h2">完整課程影片</h2>
+        <p class="vid-desc">回顧本次直播完整內容，對照摘要中的時間戳記可快速定位關鍵段落。</p>
+        <div class="vid-meta">
+          <span>約 125 分鐘</span>
+          <span>2025 年 7 月 5 日 直播錄影</span>
+          <span>主講：園長 - 江加宏</span>
+        </div>
+        <a href="https://youtu.be/THybTzNaATw" target="_blank" rel="noopener" class="vid-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          在新分頁開 YouTube 播放
+        </a>
+      </div>
+      <!-- 右：播放器 -->
+      <div class="vid-right">
+        <div class="video-wrap">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/THybTzNaATw?rel=0&modestbranding=1"
+            title="當沖因子挖掘｜打造輔助交易程式，捕捉短線進出場"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen loading="lazy">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════ -->
+<footer>
+  本摘要由 AI 自動從課程錄影逐字稿整理生成<br>
+  主講：園長 - 江加宏 · 2025 年 7 月 5 日 · 僅供學習參考
+</footer>
+
+<script>
+  /* 防右鍵與 F12 */
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    const b = e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && ['I','J','C','K'].includes(e.key.toUpperCase())) ||
+      (e.ctrlKey && ['U','S'].includes(e.key.toUpperCase()));
+    if (b) { e.preventDefault(); return false; }
+  });
+
+  /* 時間戳記複製 */
+  document.querySelectorAll('.ts').forEach(el => {
+    el.title = '點擊複製時間點';
+    el.addEventListener('click', () => {
+      navigator.clipboard.writeText(el.textContent.replace(/[\[\]]/g,'')).then(() => {
+        el.classList.add('done');
+        const o = el.textContent;
+        el.textContent = '✓ 複製';
+        setTimeout(() => { el.textContent = o; el.classList.remove('done'); }, 1200);
+      });
+    });
+  });
+</script>
+</body>
+</html>
